@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Despachos - Dulce Arte</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container py-4">
+    <h2>Gestión de despachos</h2>
+
+    <a href="{% url 'crear_despacho' %}" class="btn btn-primary mb-3">
+        + Asignar despacho
+    </a>
+
+    <a href="{% url 'kanban' %}" class="btn btn-secondary mb-3">
+        Volver al Kanban
+    </a>
+
+    <table class="table table-bordered table-striped bg-white">
+        <thead class="table-dark">
+            <tr>
+                <th>Pedido</th>
+                <th>Cliente</th>
+                <th>Dirección</th>
+                <th>Repartidor</th>
+                <th>Estado</th>
+                <th>Fecha de entrega</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for despacho in despachos %}
+            <tr>
+                <td>#{{ despacho.pedido.id }}</td>
+                <td>{{ despacho.pedido.cliente_nombre }}</td>
+                <td>{{ despacho.direccion_entrega }}</td>
+                <td>{{ despacho.repartidor|default:"Sin asignar" }}</td>
+                <td>
+                    {% if despacho.completado %}
+                        <span class="badge bg-success">Entregado</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Pendiente</span>
+                    {% endif %}
+                </td>
+                <td>{{ despacho.fecha_entrega_real|date:"d/m/Y H:i"|default:"-" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No hay despachos registrados.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <footer class="text-center text-muted mt-4">
+        Dulce Arte - Sistema de Gestión de Pedidos
+    </footer>
+</div>
+{% include 'footer.html' %}
+</body>
+</html>

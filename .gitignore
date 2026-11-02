@@ -1,0 +1,31 @@
+
+# Entornos virtuales
+venv/
+.venv/
+
+# Base de datos local
+db.sqlite3
+*.sqlite3
+
+# Archivos con datos y usuarios
+datos_pasteleria.json
+usuarios.json
+
+# Claves privadas
+*.pem
+
+# Variables de entorno y secretos
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django
+staticfiles/
+media/
+
+# Configuración local
+.vscode/
+.idea/
