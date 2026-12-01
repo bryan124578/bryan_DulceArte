@@ -1,221 +1,251 @@
-Dulce Arte
-Sistema de Trazabilidad y Gestión de Pedidos para Pastelería Artesanal
-1. Descripción del proyecto
-Dulce Arte es un sistema web desarrollado para gestionar y controlar los procesos operativos de una pastelería artesanal. Su objetivo es mejorar la coordinación entre la recepción de pedidos personalizados, la disponibilidad de insumos, la preparación de productos y su posterior despacho al cliente.
-El sistema permite centralizar la información de clientes, pedidos, productos, recetas, inventario y entregas, facilitando el seguimiento de cada pedido desde su registro hasta su entrega final.
-Dulce Arte se desarrolló para la asignatura Desarrollo Backend. Esta versión corresponde a la Evaluación 4.
-2. Objetivos del sistema
-•	Digitalizar el registro y administración de pedidos personalizados.
-•	Mantener un control actualizado de los insumos disponibles en bodega.
-•	Automatizar el descuento de ingredientes según las recetas de cada producto.
-•	Visualizar el estado de preparación de los pedidos mediante un tablero Kanban.
-•	Coordinar la asignación de repartidores y los despachos.
-•	Registrar la confirmación de entrega mediante firma digital o comprobante.
-•	Administrar los usuarios y sus permisos de acceso.
-3. Funcionalidades principales
-3.1. Gestión de usuarios y autenticación
-El sistema incorpora autenticación de usuarios y control de acceso según sus roles.
-Los perfiles contemplados son:
-•	Administrador: administra usuarios, productos, insumos, pedidos, recetas y despachos.
-•	Cocina: consulta los pedidos y gestiona su avance en el proceso de preparación.
-•	Repartidor: consulta los despachos asignados y registra la confirmación de entrega.
-3.2. Gestión de productos
-Permite registrar, consultar, modificar y administrar los productos ofrecidos por la pastelería.
-Cada producto puede incluir:
-•	Nombre.
-•	Descripción.
-•	Precio base.
-•	Receta asociada.
-•	Ingredientes necesarios para su elaboración.
-3.3. Gestión de insumos e inventario
-Permite administrar los ingredientes y materiales disponibles en bodega.
-Cada insumo considera:
-•	Nombre.
-•	Unidad de medida.
-•	Stock actual.
-•	Stock mínimo.
-El sistema permite controlar las existencias y mantener un seguimiento de los movimientos de inventario asociados a los pedidos.
-3.4. Recetas y Lista de Materiales (BOM)
-Cada producto puede tener una receta compuesta por distintos ingredientes y cantidades necesarias para su elaboración.
-Al gestionar un pedido, el sistema utiliza la receta asociada para calcular los insumos requeridos y realizar el descuento correspondiente del inventario, de acuerdo con las reglas de negocio implementadas.
-3.5. Gestión de pedidos personalizados
-Permite registrar pedidos considerando información como:
-•	Nombre del cliente.
-•	Número de teléfono.
-•	Producto solicitado.
-•	Cantidad.
-•	Detalles de personalización.
-•	Fecha y hora de entrega.
-•	Información adicional del pedido.
-También permite consultar, modificar y cancelar pedidos, aplicando las reglas correspondientes para el inventario.
-3.6. Tablero Kanban
-El sistema incorpora un tablero visual para realizar el seguimiento del proceso de elaboración de cada pedido.
-Los estados del flujo de trabajo son:
-1.	RECIBIDO.
-2.	EN_PREPARACION.
-3.	HORNEADO_DECORADO.
-4.	CONTROL_CALIDAD.
-5.	LISTO.
-6.	ENTREGADO.
-También se contempla el estado CANCELADO para los pedidos anulados.
-El tablero permite visualizar el avance de los pedidos y controlar su transición entre las distintas etapas de producción.
-3.7. Gestión de despachos
-Permite gestionar la entrega de los pedidos que se encuentran listos.
-Sus funcionalidades incluyen:
-•	Asignación de repartidores.
-•	Registro de dirección de entrega.
-•	Consulta de despachos.
-•	Registro de comprobantes de entrega.
-•	Captura de firma digital.
-•	Confirmación de entrega del pedido.
-Una vez confirmada la entrega, el pedido puede pasar al estado correspondiente de finalización.
-3.8. Panel de gestión
-El panel de Dulce Arte permite gestionar insumos, productos, recetas, pedidos y despachos. Cada usuario puede cambiar su contraseña en Mi cuenta.
-Los administradores pueden crear y editar cuentas, asignar roles operativos sin permisos adicionales, activar o desactivar cuentas y restablecer contraseñas. Los superusuarios pueden gestionar los roles y permisos de Django, asignar el rol Administrador y administrar cuentas protegidas. Los repartidores consultan sus despachos asignados y confirman entregas mediante la firma del cliente.
+# Dulce Arte – Evaluación 4
 
-4. Tecnologías utilizadas
-Tecnología	Utilización
-Python	Lenguaje de programación principal
-Django	Framework de desarrollo backend
-Django REST Framework	Desarrollo de API REST
-PostgreSQL	Sistema de gestión de base de datos
-HTML5	Estructura de las interfaces
-CSS3	Diseño y estilos
-JavaScript	Funcionalidades interactivas
-Pillow	Procesamiento de imágenes
-Gunicorn	Servidor de aplicaciones WSGI
-Nginx	Servidor web y proxy inverso
-AWS EC2	Alojamiento de la aplicación
-5. Arquitectura del sistema
-El proyecto utiliza una arquitectura basada en Django, con PostgreSQL como sistema de persistencia de datos.
-La aplicación se ejecuta en una instancia EC2 de Amazon Web Services.
-El flujo de comunicación es el siguiente:
-1.	El usuario accede al sistema desde un navegador web.
-2.	Nginx recibe las solicitudes HTTP.
-3.	Gunicorn gestiona la ejecución de la aplicación Django.
-4.	Django procesa las solicitudes, aplica las reglas de negocio y consulta la base de datos.
-5.	PostgreSQL almacena la información del sistema.
-6.	La respuesta se entrega nuevamente al navegador.
-6. Estructura del proyecto
-La estructura principal del proyecto es la siguiente:
+Sistema de Trazabilidad y Gestión de Pedidos para Pastelería Artesanal. Asignatura: Desarrollo Backend.
+
+## 1. Descripción y objetivos
+
+Dulce Arte centraliza la recepción de pedidos personalizados, el inventario, las recetas, la preparación y el despacho. Permite seguir cada pedido hasta su entrega, automatizar el consumo de ingredientes y administrar usuarios y permisos.
+
+## 2. Funcionalidades
+
+- Administración de insumos, productos, recetas, pedidos y despachos mediante un panel propio.
+- Inventario: nombre, unidad de medida, stock actual y mínimo; búsqueda y filtros.
+- Recetas agrupadas por producto (BOM), con cantidades de ingredientes y validación de duplicados.
+- Pedidos: cliente, teléfono, producto, cantidad, personalización y fecha de entrega.
+- Kanban: RECIBIDO, EN_PREPARACION, HORNEADO_DECORADO, CONTROL_CALIDAD, LISTO, ENTREGADO y CANCELADO.
+- Despachos: asignación de repartidor, dirección, firma digital del cliente y comprobante fotográfico opcional.
+- Usuarios: creación, edición, activación, desactivación, restablecimiento de contraseña y cambio de contraseña propia.
+
+### Roles
+
+| Rol | Funciones |
+|---|---|
+| Administrador | Gestión de entidades y cuentas operativas según permisos. |
+| Cocina | Consulta de pedidos y avance de preparación. |
+| Repartidor | Consulta de despachos asignados y confirmación de entrega. |
+| Superusuario | Gestión de permisos protegidos y asignación del rol Administrador. |
+
+### Reglas de negocio
+
+El consumo de insumos se calcula multiplicando las cantidades de la receta por la cantidad solicitada. Se valida la disponibilidad antes de iniciar la preparación y se muestra un mensaje si el stock es insuficiente. El descuento se aplica una sola vez y se revierte al cancelar cuando corresponde. La edición de producto y cantidad queda restringida cuando ya se consumieron insumos. La confirmación de despacho actualiza el pedido a entregado según las validaciones del sistema.
+
+## 3. Tecnologías
+
+Python, Django, Django REST Framework, Simple JWT, PostgreSQL, HTML5, CSS3, JavaScript, Pillow, Gunicorn, Nginx, Git, GitHub, AWS EC2, RDS, S3, API Gateway, Application Load Balancer, CloudWatch, SNS, Docker, SonarQube y OWASP ZAP.
+
+## 4. Arquitectura desplegada
+
+Región AWS: us-east-1 (Norte de Virginia).
+
+```mermaid
+flowchart TD
+    U[Navegador] -->|HTTPS| F[EC2 Frontend - Nginx]
+    S[S3 privado - CSS y JS] -->|Sincronización mediante IAM| F
+    F -->|HTTPS /api| G[API Gateway HTTP API]
+    G --> V[VPC Link]
+    V --> A[ALB interno]
+    A -->|HTTP 8080| B[EC2 Backend - Nginx y Gunicorn / Django REST]
+    B -->|PostgreSQL 5432 TLS| D[RDS PostgreSQL]
+    B -. Métricas .-> C[CloudWatch]
+    C -. Alarma .-> N[SNS]
+    D --> R[Backups y snapshots]
+```
+
+| Componente | Recurso y función |
+|---|---|
+| EC2 Frontend | `dulce-arte-frontend`: Nginx sirve HTML, CSS y JavaScript sin depender de Django para servir la interfaz. |
+| EC2 Backend | `dulce-arte-server`: Django REST Framework, Gunicorn (`dulcearte-e4.service`) y Nginx en puerto 8080. Gunicorn escucha localmente en 8001. |
+| RDS | `dulce-arte-db`, PostgreSQL 18.3, base `dulce_arte_db`, db.t3.micro. |
+| S3 | `dulce-arte-recursos-e4`: recursos CSS y JS privados, versionado y SSE-S3. |
+| API Gateway | `dulce-arte-api`: HTTP API, ruta `ANY /api/{proxy+}`, etapa `$default`. |
+| VPC Link y ALB | `dulce-arte-vpc-link`, `dulce-arte-alb` interno y grupo `dulce-arte-backend-tg`. |
+| CloudWatch | Alarma `dulce-arte-backend-cpu-alta`. |
+
+Frontend de demostración: https://54.236.74.241/ (IP pública sujeta a cambios y disponibilidad del laboratorio).
+
+API Gateway: https://oc4i1hik3e.execute-api.us-east-1.amazonaws.com
+
+El navegador consume la API por el mismo origen del frontend, usando `/api/`. Nginx reenvía las peticiones HTTPS a API Gateway, que utiliza VPC Link y ALB interno para llegar al backend. Se eligió HTTP API por su simplicidad, integración HTTP privada y capacidad de limitar solicitudes. La autenticación JWT se verifica en Django, no en un autorizador de API Gateway.
+
+S3 almacena los recursos estáticos; se sincronizan al servidor frontend con AWS CLI y Nginx sirve la copia local. El navegador no accede directamente al bucket. Se utiliza el perfil `LabInstanceProfile`, ya que AWS Academy impidió crear un rol IAM personalizado. El perfil disponible tiene permisos más amplios que los deseados.
+
+## 5. Estructura del repositorio
+
+```text
 DulceArte/
-│
 ├── config/
 │   ├── settings.py
 │   ├── urls.py
 │   ├── wsgi.py
 │   └── asgi.py
-│
 ├── pasteleria/
 │   ├── migrations/
 │   ├── templates/
+│   ├── static/dulcearte/
+│   │   ├── panel.css
+│   │   └── panel.js
 │   ├── models.py
 │   ├── views.py
 │   ├── urls.py
+│   ├── api_urls.py
+│   ├── api_views.py
 │   ├── accounts_api.py
 │   ├── serializers.py
-│   └── ...
-│
-├── templates/
-│
-├── static/
-│
-├── media/
-│
+│   └── tests.py
 ├── manage.py
+├── modelo_3em.png
 ├── requirements.txt
 ├── README.md
 └── prompts_ia.md
-La estructura puede incluir archivos adicionales de configuración, recursos estáticos y plantillas según la implementación.
-7. Requisitos para ejecutar el proyecto localmente
-Para ejecutar el proyecto en un entorno local se requiere:
-•	Python 3.12 o una versión compatible con las dependencias del proyecto.
-•	PostgreSQL.
-•	pip.
-•	Git.
-•	Un entorno virtual de Python.
-8. Instalación y configuración local
-8.1. Clonar el repositorio
-git clone URL_DEL_REPOSITORIO
-Ingresar a la carpeta:
-cd DulceArte
-8.2. Crear el entorno virtual
-En Windows:
+```
+
+## 6. Instalación local
+
+Requisitos: Python compatible con Django 6.1.2 (3.12 o superior, según las dependencias), PostgreSQL, Git y pip.
+
+```bash
+git clone --branch evaluacion-4 --single-branch https://github.com/bryan124578/bryan_DulceArte.git
+cd bryan_DulceArte
 python -m venv venv
-Activarlo:
+```
+
+Activar en Windows PowerShell:
+
+```powershell
 .\venv\Scripts\Activate.ps1
+```
+
 En Linux:
-python3 -m venv venv
+
+```bash
 source venv/bin/activate
-8.3. Instalar dependencias
+```
+
+```bash
 pip install -r requirements.txt
-8.4. Configurar PostgreSQL
-Conecta el proyecto a PostgreSQL mediante las variables de entorno `DULCE_DB_NAME`, `DULCE_DB_USER`, `DULCE_DB_PASSWORD`, `DULCE_DB_HOST` y `DULCE_DB_PORT`. Para una actualización, apunta a la base de datos existente.
-Los parámetros necesarios son:
-•	Nombre de la base de datos.
-•	Usuario de PostgreSQL.
-•	Contraseña.
-•	Host.
-•	Puerto.
-No se deben publicar credenciales reales en el repositorio.
-8.5. Aplicar migraciones
+```
+
+Crear previamente una base PostgreSQL y un usuario con permisos sobre su esquema. Configurar las variables de entorno:
+
+| Variable | Valor de ejemplo |
+|---|---|
+| DULCE_DB_NAME | dulce_arte_db |
+| DULCE_DB_USER | dulce_usuario |
+| DULCE_DB_PASSWORD | Contraseña del usuario PostgreSQL |
+| DULCE_DB_HOST | localhost |
+| DULCE_DB_PORT | 5432 |
+| DJANGO_DEBUG | true (solo desarrollo) |
+| DJANGO_ALLOWED_HOSTS | localhost 127.0.0.1 |
+| DJANGO_SECRET_KEY | Clave privada estable |
+
+En PowerShell se asignan mediante `$env:NOMBRE = 'valor'`; en Linux mediante `export NOMBRE='valor'`. No publicar valores secretos.
+
+```bash
 python manage.py migrate
-8.6. Acceso inicial
-Ingresa con el superusuario existente para administrar roles y permisos. En una instalación nueva sin cuentas, el responsable del despliegue puede crear el primer superusuario con `python manage.py createsuperuser`.
-8.7. Ejecutar el servidor de desarrollo
+python manage.py check
+```
+
+En una instalación nueva sin cuentas, crear el primer administrador:
+
+```bash
+python manage.py createsuperuser
+```
+
+```bash
 python manage.py runserver
-Abrir en el navegador:
-http://127.0.0.1:8000/
-9. API REST
-El navegador inicia sesión con `POST /api/auth/token/` enviando `username` y `password` en JSON. Las solicitudes protegidas envían `Authorization: Bearer <access>`. El JWT dura 30 minutos y se invalida cuando cambia la contraseña. La API comprueba el estado y los roles de la cuenta en cada solicitud.
-Los principales recursos disponibles son:
-Recurso	Endpoint
-Insumos	/api/insumos/
-Productos	/api/productos/
-Recetas	/api/recetas/
-Pedidos	/api/pedidos/
-Despachos	/api/despachos/
-Usuarios	/api/usuarios/
-Roles y permisos	/api/roles/
-Mi cuenta	/api/cuenta/
-Estos endpoints permiten consultar y gestionar información mediante las operaciones habilitadas y los permisos configurados en la aplicación.
-10. Despliegue en AWS
-El sistema puede desplegarse en Amazon EC2 con Ubuntu.
-Componentes utilizados:
-•	Amazon EC2 para alojar la aplicación.
-•	PostgreSQL para persistencia de datos.
-•	Gunicorn para ejecutar Django.
-•	Nginx como servidor web y proxy inverso.
-•	Archivos estáticos recopilados mediante collectstatic.
-Por defecto, el panel y la API comparten el mismo origen. En dos instancias EC2, configura `DULCE_API_BASE=https://api.ejemplo.cl/api/` en el servidor que renderiza el panel y `DULCE_FRONTEND_ORIGINS=https://gestion.ejemplo.cl` en la API. Esta última admite varios orígenes exactos separados por espacios. Sirve ambos orígenes por HTTPS y los archivos estáticos del panel desde el frontend. Configura `DJANGO_ALLOWED_HOSTS`, `DJANGO_DEBUG=false` y una `DJANGO_SECRET_KEY` privada y estable para todos los procesos de la API. Conserva el almacenamiento de comprobantes al actualizar el backend.
-11. Reglas de negocio implementadas
-El sistema contempla las siguientes reglas:
-•	Los pedidos deben mantener información del cliente y del producto solicitado.
-•	Los productos pueden tener recetas asociadas con cantidades específicas de ingredientes.
-•	El inventario se descuenta según los ingredientes requeridos por la receta.
-•	Se controla que el descuento de inventario no se aplique más de una vez al mismo pedido.
-•	Al cancelar un pedido con inventario previamente descontado, se realiza la devolución correspondiente.
-•	Los pedidos avanzan por las etapas definidas del tablero Kanban.
-•	Los despachos permiten asignar un repartidor a un pedido.
-•	La entrega se confirma mediante la firma digital del cliente y admite un comprobante fotográfico opcional.
-•	Los permisos de acceso se gestionan según los roles de usuario.
-12. Seguridad y control de acceso
-El sistema utiliza el mecanismo de autenticación de Django y su sistema de usuarios, grupos y permisos.
-Se contemplan medidas como:
-•	Autenticación para acceder a las funcionalidades protegidas.
-•	Control de permisos según el rol del usuario.
-•	Autenticación JWT para las solicitudes JSON y validación de contraseñas mediante las funciones de Django.
-•	Uso de configuración de producción con DEBUG = False.
-•	Configuración de hosts permitidos.
-•	Separación entre la aplicación y la base de datos.
-Las credenciales y claves privadas de infraestructura deben mantenerse fuera del repositorio.
-13. Estado del proyecto
-El repositorio contiene el panel de gestión y la API para su demostración y despliegue.
-Se han realizado pruebas funcionales de los procesos de pedidos, inventario, avance Kanban y gestión de despachos.
-El proyecto queda disponible para su demostración y evaluación académica.
-14. Autoría
-Proyecto: Sistema de Trazabilidad y Gestión de Pedidos para Pastelería Artesanal – Dulce Arte.
-Asignatura: Desarrollo Backend.
-Evaluación: Evaluación 4.
-Repositorio: URL_DEL_REPOSITORIO.
-Despliegue: Amazon Web Services (AWS EC2).
+```
+
+Abrir http://127.0.0.1:8000/. Para ejecutar las pruebas automatizadas usar `python manage.py test` con una configuración PostgreSQL que permita crear una base de pruebas.
+
+## 7. API REST y autenticación
+
+El inicio de sesión utiliza `POST /api/auth/token/` con `username` y `password` en JSON. Las peticiones protegidas incluyen `Authorization: Bearer <access>`. El token de acceso dura 30 minutos y se invalida al cambiar la contraseña. Django verifica la cuenta y sus permisos.
+
+| Recurso | Endpoint |
+|---|---|
+| Autenticación | /api/auth/token/ |
+| Insumos | /api/insumos/ |
+| Productos | /api/productos/ |
+| Recetas | /api/recetas/ |
+| Recetas agrupadas | /api/recetas/agrupadas/ |
+| Pedidos | /api/pedidos/ |
+| Despachos | /api/despachos/ |
+| Usuarios | /api/usuarios/ |
+| Roles | /api/roles/ |
+| Mi cuenta | /api/cuenta/ |
+| Cambio de contraseña | /api/cuenta/cambiar-clave/ |
+
+Los recursos admiten las operaciones CRUD que correspondan a sus permisos y reglas de negocio. Las peticiones y respuestas utilizan JSON cuando poseen cuerpo; DELETE exitoso devuelve 204 sin contenido.
+
+### Evidencias funcionales
+
+Pruebas realizadas desde el navegador y API Gateway:
+
+| Operación | Resultado observado |
+|---|---|
+| GET sin autenticación | 401 Unauthorized |
+| GET autenticado | 200 OK |
+| POST insumo de prueba | 201 Created |
+| GET detalle | 200 OK |
+| PATCH stock de 100 a 200 gramos | 200 OK |
+| DELETE insumo de prueba | 204 No Content |
+
+La prueba se hizo con un insumo ficticio, eliminado al finalizar. Las respuestas incluyen `Apigw-Requestid`, que evidencia el paso por API Gateway. Una consulta directa a RDS confirmó 3 insumos con los mismos valores del panel y 16 pedidos al momento de la prueba del 1 de diciembre de 2026.
+
+## 8. Despliegue y seguridad
+
+### Backend
+
+Instalar las dependencias en un entorno virtual, configurar las variables de PostgreSQL con el endpoint privado de RDS y aplicar migraciones. Usar `DJANGO_DEBUG=false`, una `DJANGO_SECRET_KEY` estable y privada y `DJANGO_ALLOWED_HOSTS` apropiado. Gunicorn se ejecuta mediante systemd y Nginx expone únicamente `/api/` y una ruta de salud en el puerto 8080 al ALB. La ruta de salud comprueba Nginx, no la disponibilidad de PostgreSQL. Conservar los comprobantes y archivos de medios al actualizar el backend.
+
+### Frontend
+
+El despliegue separa las plantillas del panel y sus recursos estáticos, convirtiendo las plantillas en HTML estático con la configuración de sección y API correspondiente. Nginx publica las páginas y reenvía `/api/` al endpoint HTTPS de API Gateway. La sincronización de recursos desde S3 es manual:
+
+```bash
+sudo aws s3 sync s3://dulce-arte-recursos-e4/static/ /var/www/dulcearte-s3/static/
+```
+
+Nginx sirve `/static/` desde `/var/www/dulcearte-s3`. La generación de páginas estáticas y los archivos de configuración específicos de AWS requieren reproducir la configuración del servidor; este apartado describe el despliegue y no constituye un script automatizado de infraestructura.
+
+### Medidas de protección
+
+- Contraseñas almacenadas mediante los mecanismos de hash y salt de Django, no como texto plano.
+- Autenticación JWT y autorización por roles y permisos del backend.
+- HTTPS entre navegador y frontend, y entre frontend y API Gateway. El tramo interno ALB–backend utiliza HTTP.
+- RDS sin acceso público, cifrado en reposo y conexión TLS 1.3 comprobada. El grupo `rds-ec2-1` permite TCP 5432 desde `ec2-rds-1`. La aplicación utiliza un usuario PostgreSQL dedicado; la conexión cifrada observada no demuestra por sí sola verificación de identidad del servidor.
+- S3 con bloqueo de acceso público, ACL deshabilitadas, SSE-S3 y versionado.
+- Cabeceras de seguridad del frontend: CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy y Cache-Control.
+- Secretos de producción almacenados fuera del repositorio.
+
+### Limitación de solicitudes
+
+API Gateway limita las solicitudes en la etapa `$default`. Se probó temporalmente con 2 solicitudes por segundo y una ráfaga de 5; una prueba de 50 solicitudes concurrentes obtuvo 49 respuestas 401 y una 429 (Too Many Requests). El límite es de mejor esfuerzo. Después se dejó configurado en 20 solicitudes por segundo y ráfaga de 50. El rate limiting complementa la autenticación y no sustituye una protección integral contra DDoS.
+
+## 9. Monitorización y respaldos
+
+CloudWatch monitorea `CPUUtilization` del backend. La alarma `dulce-arte-backend-cpu-alta` se activa si la CPU supera el 80 % en un periodo de cinco minutos (1 de 1 puntos). Se comprobó su estado correcto y el gráfico de métricas. Se configuró una acción SNS mediante el tema `dulce-arte-alertas`; la recepción efectiva por correo requiere confirmar la suscripción y no se da por demostrada.
+
+RDS tiene respaldos automáticos con retención de siete días y snapshot manual `dulce-arte-e4-respaldo`, verificado como disponible. Un snapshot manual se conserva hasta su eliminación. La restauración permite crear otra instancia y validar los datos antes de cambiar el endpoint del backend. No se afirma haber realizado una restauración efectiva.
+
+## 10. Análisis de seguridad
+
+### SonarQube (SAST)
+
+Análisis estático de `config` y `pasteleria` con SonarQube Community y SonarScanner en Docker. Quality Gate aprobado. Dos hallazgos de seguridad se clasificaron como falsos positivos tras revisar las claves `password` de mensajes de validación, que no eran contraseñas incrustadas. Seguridad A después de esa revisión; quedaron observaciones de fiabilidad y mantenibilidad (promesas JavaScript y accesibilidad). El análisis no equivale a una auditoría completa ni a cobertura de pruebas medida.
+
+### OWASP ZAP (DAST)
+
+Escaneo baseline sobre el frontend HTTPS, sin autenticación. Resultados registrados: inicial 54 PASS, 14 WARN y 0 FAIL; segunda ejecución 61 PASS, 7 WARN y 0 FAIL, tras aplicar cabeceras de seguridad y ocultar la versión pública de Nginx. Las alertas restantes requieren revisión o justificación (CSP con estilos inline, caché, información de autenticación y otras). Ocultar la versión no demuestra que el software esté actualizado. El análisis pasivo no cubre todas las operaciones autenticadas ni garantiza ausencia de vulnerabilidades.
+
+Los informes HTML generados y las capturas de las pruebas forman parte de las evidencias de evaluación, que se documentan por separado.
+
+## 11. Estado y autoría
+
+Versión académica de Evaluación 4. Se comprobó el flujo de inventario, pedidos, Kanban, despachos, CRUD, autenticación, conexión a RDS, API Gateway, S3, respaldos y monitorización. La separación de infraestructura no elimina la dependencia del frontend respecto a la API para operaciones con datos.
+
+Autor: Bryan Contreras.
+
+Repositorio: https://github.com/bryan124578/bryan_DulceArte
+
+Rama de entrega: `evaluacion-4`. La rama original `main` conserva la entrega anterior.
