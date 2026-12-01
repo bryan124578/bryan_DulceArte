@@ -3,7 +3,7 @@ Sistema de Trazabilidad y Gestión de Pedidos para Pastelería Artesanal
 1. Descripción del proyecto
 Dulce Arte es un sistema web desarrollado para gestionar y controlar los procesos operativos de una pastelería artesanal. Su objetivo es mejorar la coordinación entre la recepción de pedidos personalizados, la disponibilidad de insumos, la preparación de productos y su posterior despacho al cliente.
 El sistema permite centralizar la información de clientes, pedidos, productos, recetas, inventario y entregas, facilitando el seguimiento de cada pedido desde su registro hasta su entrega final.
-El proyecto fue desarrollado como parte de la asignatura Desarrollo Backend, correspondiente a la Evaluación 3.
+Dulce Arte se desarrolló para la asignatura Desarrollo Backend. Esta versión corresponde a la Evaluación 4.
 2. Objetivos del sistema
 •	Digitalizar el registro y administración de pedidos personalizados.
 •	Mantener un control actualizado de los insumos disponibles en bodega.
@@ -69,16 +69,10 @@ Sus funcionalidades incluyen:
 •	Captura de firma digital.
 •	Confirmación de entrega del pedido.
 Una vez confirmada la entrega, el pedido puede pasar al estado correspondiente de finalización.
-3.8. Panel administrativo
-Se utiliza Django Admin personalizado para facilitar la administración de los modelos principales del sistema.
-Desde este panel se pueden gestionar:
-•	Usuarios.
-•	Grupos y permisos.
-•	Productos.
-•	Insumos.
-•	Pedidos.
-•	Despachos.
-•	Recetas asociadas a los productos.
+3.8. Panel de gestión
+El panel de Dulce Arte permite gestionar insumos, productos, recetas, pedidos y despachos. Cada usuario puede cambiar su contraseña en Mi cuenta.
+Los administradores pueden crear y editar cuentas, asignar roles operativos sin permisos adicionales, activar o desactivar cuentas y restablecer contraseñas. Los superusuarios pueden gestionar los roles y permisos de Django, asignar el rol Administrador y administrar cuentas protegidas. Los repartidores consultan sus despachos asignados y confirman entregas mediante la firma del cliente.
+
 4. Tecnologías utilizadas
 Tecnología	Utilización
 Python	Lenguaje de programación principal
@@ -88,7 +82,6 @@ PostgreSQL	Sistema de gestión de base de datos
 HTML5	Estructura de las interfaces
 CSS3	Diseño y estilos
 JavaScript	Funcionalidades interactivas
-Bootstrap 5	Diseño adaptable y componentes visuales
 Pillow	Procesamiento de imágenes
 Gunicorn	Servidor de aplicaciones WSGI
 Nginx	Servidor web y proxy inverso
@@ -119,7 +112,7 @@ DulceArte/
 │   ├── models.py
 │   ├── views.py
 │   ├── urls.py
-│   ├── admin.py
+│   ├── accounts_api.py
 │   ├── serializers.py
 │   └── ...
 │
@@ -157,7 +150,7 @@ source venv/bin/activate
 8.3. Instalar dependencias
 pip install -r requirements.txt
 8.4. Configurar PostgreSQL
-Crear una base de datos PostgreSQL para el proyecto y configurar las credenciales de conexión en config/settings.py o mediante las variables de entorno correspondientes, según la configuración utilizada.
+Conecta el proyecto a PostgreSQL mediante las variables de entorno `DULCE_DB_NAME`, `DULCE_DB_USER`, `DULCE_DB_PASSWORD`, `DULCE_DB_HOST` y `DULCE_DB_PORT`. Para una actualización, apunta a la base de datos existente.
 Los parámetros necesarios son:
 •	Nombre de la base de datos.
 •	Usuario de PostgreSQL.
@@ -167,35 +160,34 @@ Los parámetros necesarios son:
 No se deben publicar credenciales reales en el repositorio.
 8.5. Aplicar migraciones
 python manage.py migrate
-8.6. Crear un superusuario
-python manage.py createsuperuser
-Seguir las instrucciones de Django para registrar las credenciales del administrador.
+8.6. Acceso inicial
+Ingresa con el superusuario existente para administrar roles y permisos. En una instalación nueva sin cuentas, el responsable del despliegue puede crear el primer superusuario con `python manage.py createsuperuser`.
 8.7. Ejecutar el servidor de desarrollo
 python manage.py runserver
 Abrir en el navegador:
 http://127.0.0.1:8000/
 9. API REST
-El proyecto incorpora Django REST Framework para exponer recursos mediante una API REST.
+El navegador inicia sesión con `POST /api/auth/token/` enviando `username` y `password` en JSON. Las solicitudes protegidas envían `Authorization: Bearer <access>`. El JWT dura 30 minutos y se invalida cuando cambia la contraseña. La API comprueba el estado y los roles de la cuenta en cada solicitud.
 Los principales recursos disponibles son:
 Recurso	Endpoint
 Insumos	/api/insumos/
 Productos	/api/productos/
+Recetas	/api/recetas/
 Pedidos	/api/pedidos/
 Despachos	/api/despachos/
+Usuarios	/api/usuarios/
+Roles y permisos	/api/roles/
+Mi cuenta	/api/cuenta/
 Estos endpoints permiten consultar y gestionar información mediante las operaciones habilitadas y los permisos configurados en la aplicación.
 10. Despliegue en AWS
-El sistema se encuentra desplegado en una instancia EC2 de Amazon Web Services con Ubuntu.
+El sistema puede desplegarse en Amazon EC2 con Ubuntu.
 Componentes utilizados:
 •	Amazon EC2 para alojar la aplicación.
 •	PostgreSQL para persistencia de datos.
 •	Gunicorn para ejecutar Django.
 •	Nginx como servidor web y proxy inverso.
 •	Archivos estáticos recopilados mediante collectstatic.
-Dirección pública del sistema:
-http://52.22.198.175/
-Panel administrativo:
-http://52.22.198.175/admin/
-La aplicación utiliza una base de datos PostgreSQL alojada en el servidor AWS.
+Por defecto, el panel y la API comparten el mismo origen. En dos instancias EC2, configura `DULCE_API_BASE=https://api.ejemplo.cl/api/` en el servidor que renderiza el panel y `DULCE_FRONTEND_ORIGINS=https://gestion.ejemplo.cl` en la API. Esta última admite varios orígenes exactos separados por espacios. Sirve ambos orígenes por HTTPS y los archivos estáticos del panel desde el frontend. Configura `DJANGO_ALLOWED_HOSTS`, `DJANGO_DEBUG=false` y una `DJANGO_SECRET_KEY` privada y estable para todos los procesos de la API. Conserva el almacenamiento de comprobantes al actualizar el backend.
 11. Reglas de negocio implementadas
 El sistema contempla las siguientes reglas:
 •	Los pedidos deben mantener información del cliente y del producto solicitado.
@@ -205,25 +197,25 @@ El sistema contempla las siguientes reglas:
 •	Al cancelar un pedido con inventario previamente descontado, se realiza la devolución correspondiente.
 •	Los pedidos avanzan por las etapas definidas del tablero Kanban.
 •	Los despachos permiten asignar un repartidor a un pedido.
-•	La entrega puede confirmarse mediante firma digital o comprobante.
+•	La entrega se confirma mediante la firma digital del cliente y admite un comprobante fotográfico opcional.
 •	Los permisos de acceso se gestionan según los roles de usuario.
 12. Seguridad y control de acceso
 El sistema utiliza el mecanismo de autenticación de Django y su sistema de usuarios, grupos y permisos.
 Se contemplan medidas como:
 •	Autenticación para acceder a las funcionalidades protegidas.
 •	Control de permisos según el rol del usuario.
-•	Protección CSRF en los formularios correspondientes.
+•	Autenticación JWT para las solicitudes JSON y validación de contraseñas mediante las funciones de Django.
 •	Uso de configuración de producción con DEBUG = False.
 •	Configuración de hosts permitidos.
 •	Separación entre la aplicación y la base de datos.
 Las credenciales y claves privadas de infraestructura deben mantenerse fuera del repositorio.
 13. Estado del proyecto
-El sistema cuenta con las funcionalidades principales implementadas y se encuentra desplegado en AWS.
+El repositorio contiene el panel de gestión y la API para su demostración y despliegue.
 Se han realizado pruebas funcionales de los procesos de pedidos, inventario, avance Kanban y gestión de despachos.
 El proyecto queda disponible para su demostración y evaluación académica.
 14. Autoría
 Proyecto: Sistema de Trazabilidad y Gestión de Pedidos para Pastelería Artesanal – Dulce Arte.
 Asignatura: Desarrollo Backend.
-Evaluación: Evaluación 3.
+Evaluación: Evaluación 4.
 Repositorio: URL_DEL_REPOSITORIO.
 Despliegue: Amazon Web Services (AWS EC2).

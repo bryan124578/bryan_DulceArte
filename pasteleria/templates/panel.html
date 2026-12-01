@@ -1,0 +1,71 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dulce Arte · Gestión de pastelería</title>
+    <link rel="stylesheet" href="{% static 'dulcearte/panel.css' %}">
+    <script src="{% static 'dulcearte/panel.js' %}" defer></script>
+</head>
+<body>
+    {{ api_base|json_script:"api-base" }}
+    {{ seccion|json_script:"seccion-inicial" }}
+    {{ registro|json_script:"registro-inicial" }}
+    <section id="acceso" class="acceso" hidden>
+        <div class="tarjeta">
+            <span class="marca">Dulce Arte</span>
+            <h1>Iniciar sesión</h1>
+            <form id="login" class="formulario">
+                <label>Usuario<input name="username" autocomplete="username" required autofocus></label>
+                <label>Contraseña<input type="password" name="password" autocomplete="current-password" required></label>
+                <p id="error-login" class="aviso error" role="alert" hidden></p>
+                <button class="primario" type="submit">Ingresar</button>
+            </form>
+        </div>
+    </section>
+
+    <div id="panel" class="panel" hidden>
+        <header class="cabecera">
+            <a href="/" class="marca">Dulce Arte</a>
+            <nav id="navegacion" aria-label="Módulos"></nav>
+            <div class="perfil">
+                <span id="nombre-usuario"></span>
+                <button id="salir" type="button">Cerrar sesión</button>
+            </div>
+        </header>
+        <main>
+            <div class="titulo">
+                <h1 id="titulo"></h1>
+                <button id="nuevo" class="primario" type="button" hidden>Crear</button>
+            </div>
+            <p id="aviso" class="aviso" role="status" hidden></p>
+            <form id="filtros" class="filtros" role="search" hidden>
+                <label>Buscar<input name="search" type="search" placeholder="Escribe para buscar"></label>
+                <div id="filtros-campos" class="filtros"></div>
+                <button type="submit">Aplicar</button>
+                <button type="reset">Limpiar</button>
+            </form>
+            <div id="contenido" aria-live="polite"></div>
+        </main>
+        {% include 'footer.html' %}
+    </div>
+
+    <p id="carga" class="carga" role="status">Cargando Dulce Arte…</p>
+    <dialog id="dialogo" aria-labelledby="dialogo-titulo">
+        <div class="dialogo-titulo">
+            <h2 id="dialogo-titulo"></h2>
+            <button type="button" id="cerrar-dialogo" aria-label="Cerrar">×</button>
+        </div>
+        <form id="editor" class="formulario">
+            <div id="campos" class="formulario"></div>
+            <p id="error-editor" class="aviso error" role="alert" hidden></p>
+            <div class="acciones">
+                <button type="button" id="cancelar-dialogo">Cerrar</button>
+                <button class="primario" id="guardar" type="submit">Guardar</button>
+            </div>
+        </form>
+    </dialog>
+    <noscript>Activa JavaScript para usar Dulce Arte.</noscript>
+</body>
+</html>

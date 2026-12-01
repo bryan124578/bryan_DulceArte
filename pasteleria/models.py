@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.db import transaction
@@ -68,79 +70,69 @@ class Pedido(models.Model):
     creado_el = models.DateTimeField(auto_now_add=True)
     descuento_bom_aplicado = models.BooleanField(default=False, help_text="Indica si ya se descontaron los insumos de bodega")
 
+    consumo_insumos = models.JSONField(null=True, blank=True, editable=False)
+
+    ESTADOS_CON_CONSUMO = {
+        'EN_PREPARACION', 'HORNEADO_DECORADO', 'CONTROL_CALIDAD', 'LISTO', 'ENTREGADO',
+    }
+
+    def cantidades_receta(self):
+        cantidades = {}
+        if self.producto_id:
+            Producto.objects.select_for_update().get(pk=self.producto_id)
+            for item in RecetaItem.objects.filter(producto_id=self.producto_id):
+                cantidades[item.insumo_id] = cantidades.get(item.insumo_id, 0) + (
+                    item.cantidad_requerida * self.cantidad
+                )
+        return cantidades
+
+    def ajustar_stock(self, cantidades, devolver=False):
+        insumos = Insumo.objects.select_for_update().filter(pk__in=cantidades).order_by('pk')
+        for insumo in insumos:
+            cantidad = cantidades[insumo.pk]
+            if not devolver and insumo.stock_actual < cantidad:
+                raise ValidationError(
+                    f"Stock insuficiente de {insumo.nombre}. "
+                    f"Disponible: {insumo.stock_actual} {insumo.unidad_medida}. "
+                    f"Necesario: {cantidad}."
+                )
+            insumo.stock_actual += cantidad if devolver else -cantidad
+            insumo.save(update_fields=['stock_actual'])
+
+    def devolver_insumos(self):
+        cantidades = self.cantidades_receta() if self.consumo_insumos is None else {
+            int(insumo): Decimal(cantidad) for insumo, cantidad in self.consumo_insumos.items()
+        }
+        self.ajustar_stock(cantidades, devolver=True)
+        self.descuento_bom_aplicado = False
+        self.consumo_insumos = None
+
     def save(self, *args, **kwargs):
         with transaction.atomic():
-            # Evitar modificar producto o cantidad si ya se descontó inventario.
-            if self.pk:
-                pedido_anterior = Pedido.objects.filter(pk=self.pk).values(
-                    'producto_id',
-                    'cantidad',
-                    'descuento_bom_aplicado'
-                ).first()
+            anterior = Pedido.objects.select_for_update().filter(pk=self.pk).first() if self.pk else None
+            if anterior:
+                if anterior.descuento_bom_aplicado and (
+                    self.producto_id != anterior.producto_id or self.cantidad != anterior.cantidad
+                ):
+                    raise ValidationError(
+                        "No puedes modificar el producto o la cantidad de un pedido que ya descontó inventario."
+                    )
+                self.descuento_bom_aplicado = anterior.descuento_bom_aplicado
+                self.consumo_insumos = anterior.consumo_insumos
 
-                if pedido_anterior and pedido_anterior['descuento_bom_aplicado']:
-                    if (
-                        self.producto_id != pedido_anterior['producto_id']
-                        or self.cantidad != pedido_anterior['cantidad']
-                    ):
-                        raise ValidationError(
-                            "No puedes modificar el producto o la cantidad "
-                            "de un pedido que ya descontó inventario. "
-                            "Cancela el pedido primero."
-                        )
-            
-
-            estados_que_consumen_stock = [
-                'EN_PREPARACION',
-                'HORNEADO_DECORADO',
-                'CONTROL_CALIDAD',
-                'LISTO',
-                'ENTREGADO'
-            ]
-
-            # Caso 1: Devolver ingredientes al cancelar.
+            consumo_cambio = False
             if self.estado == 'CANCELADO' and self.descuento_bom_aplicado:
-
-                if self.producto:
-                    receta_items = self.producto.ingredientes.select_related('insumo').all()
-
-                    for item in receta_items:
-                        insumo = item.insumo
-                        insumo.stock_actual += item.cantidad_requerida * self.cantidad
-                        insumo.save(update_fields=['stock_actual'])
-
-                self.descuento_bom_aplicado = False
-
-            # Caso 2: Descontar ingredientes al iniciar preparación.
-            elif (
-                self.producto
-                and not self.descuento_bom_aplicado
-                and self.estado in estados_que_consumen_stock
-            ):
-
-                receta_items = self.producto.ingredientes.select_related('insumo').all()
-
-                # Comprobar primero todos los ingredientes.
-                for item in receta_items:
-                    insumo = item.insumo
-                    cantidad_total = item.cantidad_requerida * self.cantidad
-
-                    if insumo.stock_actual < cantidad_total:
-                        raise ValidationError(
-                            f"Stock insuficiente de {insumo.nombre}. "
-                            f"Disponible: {insumo.stock_actual} "
-                            f"{insumo.unidad_medida}. "
-                            f"Necesario: {cantidad_total}."
-                        )
-
-                # Descontar ingredientes.
-                for item in receta_items:
-                    insumo = item.insumo
-                    insumo.stock_actual -= item.cantidad_requerida * self.cantidad
-                    insumo.save(update_fields=['stock_actual'])
-
+                self.devolver_insumos()
+                consumo_cambio = True
+            elif self.producto_id and not self.descuento_bom_aplicado and self.estado in self.ESTADOS_CON_CONSUMO:
+                cantidades = self.cantidades_receta()
+                self.ajustar_stock(cantidades)
+                self.consumo_insumos = {str(insumo): str(cantidad) for insumo, cantidad in cantidades.items()}
                 self.descuento_bom_aplicado = True
+                consumo_cambio = True
 
+            if consumo_cambio and kwargs.get('update_fields') is not None:
+                kwargs['update_fields'] = set(kwargs['update_fields']) | {'descuento_bom_aplicado', 'consumo_insumos'}
             super().save(*args, **kwargs)
 
 
@@ -155,11 +147,15 @@ class Despacho(models.Model):
     fecha_entrega_real = models.DateTimeField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
-        super().save(*args, **kwargs)
-
-        if self.completado and self.pedido.estado != 'CANCELADO':
-            self.pedido.estado = 'ENTREGADO'
-            self.pedido.save(update_fields=['estado'])
+        with transaction.atomic():
+            super().save(*args, **kwargs)
+            campos = kwargs.get('update_fields')
+            if self.completado and (campos is None or 'completado' in campos):
+                pedido = Pedido.objects.select_for_update().get(pk=self.pedido_id)
+                if pedido.estado not in ('CANCELADO', 'ENTREGADO'):
+                    pedido.estado = 'ENTREGADO'
+                    pedido.save(update_fields=['estado'])
+                self.pedido = pedido
 
     def __str__(self):
         return f"Despacho Pedido #{self.pedido.id} - {self.direccion_entrega}"

@@ -10,7 +10,11 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+from datetime import timedelta
+from os import environ
 from pathlib import Path
+
+from django.core.management.utils import get_random_secret_key
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,19 +23,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-5!ejc*gao&*9m!%3xcbst=dzo1&+u4oza!&wg%-=0t6v%l2gyt'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+DEBUG = environ.get('DJANGO_DEBUG', 'true').lower() == 'true'
+SECRET_KEY = environ.get('DJANGO_SECRET_KEY') or (get_random_secret_key() if DEBUG else '')
+ALLOWED_HOSTS = environ.get('DJANGO_ALLOWED_HOSTS', '').split()
 
 
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
+    'corsheaders',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -45,6 +45,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -78,11 +79,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'dulce_arte_db',       # El nombre de la base de datos que creaste en pgAdmin
-        'USER': 'postgres',            # Tu usuario de PostgreSQL (por defecto suele ser postgres)
-        'PASSWORD': 'admin123',   # La contraseña que configuraste en tu PostgreSQL
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': environ.get('DULCE_DB_NAME', 'dulce_arte_db'),
+        'USER': environ.get('DULCE_DB_USER', 'postgres'),
+        'PASSWORD': environ.get('DULCE_DB_PASSWORD', ''),
+        'HOST': environ.get('DULCE_DB_HOST', 'localhost'),
+        'PORT': environ.get('DULCE_DB_PORT', '5432'),
     }
 }
 
@@ -138,17 +139,28 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Configuración de autenticación
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'kanban'
-LOGOUT_REDIRECT_URL = 'login'
-
 # Configuración Django REST Framework
 REST_FRAMEWORK = {
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
     ],
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.ScopedRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {'inicio_sesion': '15/min'},
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
     ],
 }
+
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),
+    'CHECK_REVOKE_TOKEN': True,
+}
+
+DULCE_API_BASE = environ.get('DULCE_API_BASE', '/api/').rstrip('/') + '/'
+CORS_ALLOWED_ORIGINS = environ.get('DULCE_FRONTEND_ORIGINS', '').split()
+CORS_URLS_REGEX = r'^/api/'
+
+# La confirmación de despacho puede incluir una foto JPEG o PNG en JSON.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10_000_000

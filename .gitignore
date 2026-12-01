@@ -13,10 +13,16 @@ usuarios.json
 
 # Claves privadas
 *.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
 
 # Variables de entorno y secretos
 .env
 .env.*
+.aws/
 
 # Python
 __pycache__/
